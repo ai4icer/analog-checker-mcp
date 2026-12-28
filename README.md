@@ -104,3 +104,7 @@ CLI + MCP server + 3 numeric checkers (`pn_to_jitter`, `spur_mask_check`,
 `adpll_fom`) + claim-verification gate (`verify_claims`) + 2 Agent Skills
 (`skills/pll-check`, `skills/virtuoso-verify`), 22 offline tests passing.
 MIT licensed.
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=ai4icer/analog-agent-skills&type=Date)](https://star-history.com/#ai4icer/analog-agent-skills&Date)
