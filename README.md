@@ -2,6 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
+🌐 **Project homepage / 项目主页: https://ai4icer.github.io/analog-agent-skills/**
+
+
 **Deterministic checkers for PLL/analog design review — CLI + MCP + Agent Skill.**
 
 Turn phase-noise plots and PLL specs into pass/fail verdicts your AI agent (or CI) can trust.
