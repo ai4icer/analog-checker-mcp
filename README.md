@@ -111,7 +111,7 @@ python -m unittest discover -s tests -v   # offline, stdlib only
 
 CLI + MCP server + 3 numeric checkers (`pn_to_jitter`, `spur_mask_check`,
 `adpll_fom`) + claim-verification gate (`verify_claims`) + 2 Agent Skills
-(`skills/pll-check`, `skills/virtuoso-verify`), 32 offline tests passing.
+(`skills/pll-check`, `skills/virtuoso-verify`), 34 offline tests passing.
 MIT licensed.
 
 ## Star History

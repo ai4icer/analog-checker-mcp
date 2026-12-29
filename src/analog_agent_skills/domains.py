@@ -11,9 +11,19 @@ import math
 _K = 1.380649e-23  # Boltzmann constant, J/K (exact SI)
 
 
+def _finite(name, v):
+    # bool is an int subclass and strings crash math.isfinite with
+    # TypeError; both are caller bugs, report them as ValueError
+    # naming the argument (MCP/CLI layers surface ValueError cleanly).
+    if isinstance(v, bool) or not isinstance(v, (int, float)) \
+            or not math.isfinite(v):
+        raise ValueError(f"{name} must be a finite number")
+    return v
+
+
 def _pos(**kw):
     for k, v in kw.items():
-        if v is None or not math.isfinite(v) or v <= 0:
+        if _finite(k, v) <= 0:
             raise ValueError(f"{k} must be positive and finite")
 
 
@@ -26,8 +36,7 @@ def adc_fom(sndr_db, power_w, fs_hz, bw_hz=None):
     Schreier FoM_S = SNDR + 10*log10(BW / P)  [dB], BW defaults to fs/2.
     """
     _pos(power_w=power_w, fs_hz=fs_hz)
-    if not math.isfinite(sndr_db):
-        raise ValueError("sndr_db must be finite")
+    _finite("sndr_db", sndr_db)
     bw = bw_hz if bw_hz is not None else fs_hz / 2
     _pos(bw_hz=bw)
     enob = (sndr_db - 1.76) / 6.02
@@ -45,7 +54,7 @@ def adc_fom(sndr_db, power_w, fs_hz, bw_hz=None):
 def ldo_check(vin_v, vout_v, iload_a, iq_a, psrr_db=None, psrr_req_db=None):
     """Dropout headroom, current efficiency, optional PSRR margin."""
     _pos(vin_v=vin_v, vout_v=vout_v, iload_a=iload_a)
-    if iq_a is None or not math.isfinite(iq_a) or iq_a < 0:
+    if _finite("iq_a", iq_a) < 0:
         raise ValueError("iq_a must be finite and >= 0")
     if vout_v >= vin_v:
         raise ValueError("vout_v must be below vin_v for an LDO")
@@ -55,7 +64,9 @@ def ldo_check(vin_v, vout_v, iload_a, iq_a, psrr_db=None, psrr_req_db=None):
            "assumptions": ["efficiency=Vout*Iload/(Vin*(Iload+Iq))",
                            "PSRR is frequency-dependent; state the frequency"]}
     if psrr_db is not None and psrr_req_db is not None:
-        margin = psrr_db - psrr_req_db
+        # NaN here used to yield margin=nan and a silent "fail" verdict
+        # indistinguishable from a real PSRR shortfall.
+        margin = _finite("psrr_db", psrr_db) - _finite("psrr_req_db", psrr_req_db)
         out["psrr_margin_db"] = margin
         out["verdict"] = "pass" if margin >= 0 else "fail"
     return out
@@ -98,7 +109,8 @@ def em_check(current_a, width_um, thickness_um, jmax_a_per_um2,
     if ivia_max_a is not None:
         _pos(ivia_max_a=ivia_max_a)
         out["vias_required"] = math.ceil(current_a / ivia_max_a)
-    if temp_c is not None and jmax_temp_c is not None and temp_c > jmax_temp_c:
+    if temp_c is not None and jmax_temp_c is not None \
+            and _finite("temp_c", temp_c) > _finite("jmax_temp_c", jmax_temp_c):
         out["warning"] = (f"operating {temp_c} C exceeds jmax rating "
                           f"{jmax_temp_c} C; derate jmax per DRM before trusting verdict")
     return out
@@ -111,7 +123,7 @@ def cdac_mismatch(n_bits, unit_area_um2, pelgrom_ac_pct_um):
     Worst DNL (MSB transition) sigma ~ sqrt(2^N) * sigma_unit in LSB,
     first-order, uncorrelated unit caps assumed.
     """
-    if not isinstance(n_bits, int) or n_bits < 1:
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 1:
         raise ValueError("n_bits must be a positive integer")
     _pos(unit_area_um2=unit_area_um2, pelgrom_ac_pct_um=pelgrom_ac_pct_um)
     sigma_unit = pelgrom_ac_pct_um / 100.0 / math.sqrt(unit_area_um2)
@@ -127,13 +139,12 @@ def cdac_mismatch(n_bits, unit_area_um2, pelgrom_ac_pct_um):
 def thermal_check(power_w, theta_ja_c_per_w, tamb_c=25.0, tj_max_c=None):
     """Junction temperature Tj = Ta + P * theta_JA, optional limit verdict."""
     _pos(power_w=power_w, theta_ja_c_per_w=theta_ja_c_per_w)
-    if not math.isfinite(tamb_c):
-        raise ValueError("tamb_c must be finite")
+    _finite("tamb_c", tamb_c)
     tj = tamb_c + power_w * theta_ja_c_per_w
     out = {"tj_c": tj, "rise_c": power_w * theta_ja_c_per_w,
            "assumptions": ["Tj=Ta+P*theta_JA; theta_JA is package/board dependent",
                            "hotspot above average Tj not included"]}
     if tj_max_c is not None:
-        out["margin_c"] = tj_max_c - tj
+        out["margin_c"] = _finite("tj_max_c", tj_max_c) - tj
         out["verdict"] = "pass" if tj <= tj_max_c else "fail"
     return out

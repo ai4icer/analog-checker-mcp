@@ -84,5 +84,27 @@ class TestThermal(unittest.TestCase):
         self.assertAlmostEqual(r["margin_c"], 40.0, places=12)
 
 
+class TestInputValidation(unittest.TestCase):
+    """Non-numeric / bool / NaN inputs must fail fast naming the argument,
+    never crash with TypeError or silently produce a verdict."""
+
+    def test_string_and_bool_rejected(self):
+        with self.assertRaises(ValueError):
+            adc_fom(60.0, "1mW", 1e6)
+        with self.assertRaises(ValueError):
+            thermal_check(True, 30.0)
+        with self.assertRaises(ValueError):
+            cdac_mismatch(True, 25.0, 0.5)
+
+    def test_nan_optional_args_rejected(self):
+        nan = float("nan")
+        with self.assertRaises(ValueError):
+            ldo_check(1.8, 1.2, 0.01, 1e-4, psrr_db=nan, psrr_req_db=60.0)
+        with self.assertRaises(ValueError):
+            em_check(0.01, 1.0, 0.5, 0.02, temp_c=nan, jmax_temp_c=85.0)
+        with self.assertRaises(ValueError):
+            thermal_check(1.0, 30.0, tj_max_c=float("inf"))
+
+
 if __name__ == "__main__":
     unittest.main()
