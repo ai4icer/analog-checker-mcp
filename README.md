@@ -1,8 +1,8 @@
-# analog-agent-skills
+# analog-checker-mcp
 
 English | [简体中文](README.zh-CN.md)
 
-🌐 **Project homepage / 项目主页: https://ai4icer.github.io/analog-agent-skills/**
+🌐 **Project homepage / 项目主页: https://ai4icer.github.io/analog-checker-mcp/**
 
 
 **Deterministic checkers for PLL/analog design review — CLI + MCP + Agent Skill.**
@@ -82,7 +82,7 @@ DOI [10.5281/zenodo.25221871](https://doi.org/10.5281/zenodo.25221871)
 point any MCP client at it:
 
 ```json
-{"mcpServers": {"analog-agent-skills": {"command": "aask-mcp"}}}
+{"mcpServers": {"analog-checker-mcp": {"command": "aask-mcp"}}}
 ```
 
 Tools: `pn_to_jitter`, `spur_mask_check`, `adpll_fom` — same inputs and
@@ -110,4 +110,4 @@ MIT licensed.
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ai4icer/analog-agent-skills&type=Date)](https://star-history.com/#ai4icer/analog-agent-skills&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ai4icer/analog-checker-mcp&type=Date)](https://star-history.com/#ai4icer/analog-checker-mcp&Date)

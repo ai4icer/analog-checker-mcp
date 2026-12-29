@@ -1,7 +1,7 @@
 [build-system]
 requires=["setuptools"]
 [project]
-name="analog-agent-skills"
+name="analog-checker-mcp"
 version="0.1.0"
 description="Deterministic PLL/analog checkers for AI agents (CLI + MCP + Skill)"
 license={text="MIT"}

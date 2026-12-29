@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analog Checkers — deterministic PLL/analog verdicts for agents</title>
 <meta name="description" content="Deterministic PLL and analog design checkers: phase noise to jitter, spur mask, FoM, claim verification. CLI + MCP, 22 offline tests.">
-<link rel="canonical" href="https://ai4icer.github.io/analog-agent-skills/">
-<link rel="alternate" hreflang="en" href="https://ai4icer.github.io/analog-agent-skills/">
-<link rel="alternate" hreflang="zh-CN" href="https://ai4icer.github.io/analog-agent-skills/zh/">
-<link rel="alternate" hreflang="x-default" href="https://ai4icer.github.io/analog-agent-skills/">
+<link rel="canonical" href="https://ai4icer.github.io/analog-checker-mcp/">
+<link rel="alternate" hreflang="en" href="https://ai4icer.github.io/analog-checker-mcp/">
+<link rel="alternate" hreflang="zh-CN" href="https://ai4icer.github.io/analog-checker-mcp/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ai4icer.github.io/analog-checker-mcp/">
 <style>
 :root{--bg:#0b0e14;--ink:#f2ead9;--gold:#d8b36a;--mut:#b9b2a2;--acc:#ffb454;--line:#2a2f3a;--card:#12161f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 -apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -39,7 +39,7 @@ footer{display:flex;justify-content:space-between;padding:26px 5vw;border-top:1p
 </head>
 <body>
 <header><div class="wordmark">Analog <b>Checkers</b></div>
-<nav><a href="https://github.com/ai4icer/analog-agent-skills">GitHub</a><a href="zh/" data-lang="zh">中文</a></nav></header>
+<nav><a href="https://github.com/ai4icer/analog-checker-mcp">GitHub</a><a href="zh/" data-lang="zh">中文</a></nav></header>
 
 <section class="hero">
 <div>
@@ -48,7 +48,7 @@ footer{display:flex;justify-content:space-between;padding:26px 5vw;border-top:1p
 <p class="lede">Phase noise to jitter, spur masks, FoM, claim verification — units-aware checkers that turn PLL specs into pass/fail verdicts, with every convention stated.</p>
 <div class="big"><span id="count">0</span><small> tests</small></div>
 <div class="bigcap">offline tests passing · formulas cited · integration band always stated</div>
-<a class="cta" href="https://github.com/ai4icer/analog-agent-skills">Get the checkers</a>
+<a class="cta" href="https://github.com/ai4icer/analog-checker-mcp">Get the checkers</a>
 <a class="alt" href="#quickstart">Quickstart ↓</a>
 </div>
 <div class="stage">
@@ -74,7 +74,7 @@ aask fom --jitter-fs 111 --power-mw 5</pre>
 <p>Also an MCP server (<code>aask-mcp</code>, zero-dependency JSON-RPC over stdio) so agents call the same ground truth.</p>
 
 <h2>Star history</h2>
-<img class="star" loading="lazy" alt="Star history chart" src="https://api.star-history.com/svg?repos=ai4icer/analog-agent-skills&type=Date">
+<img class="star" loading="lazy" alt="Star history chart" src="https://api.star-history.com/svg?repos=ai4icer/analog-checker-mcp&type=Date">
 </main>
 
 <footer><span>ai4ic · MIT</span><span>evidence first · NR is not zero</span></footer>

@@ -45,7 +45,7 @@ def handle(req):
     def err(code, msg): return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": msg}}
     if method == "initialize":
         return ok({"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                   "serverInfo": {"name": "analog-agent-skills", "version": "0.1.0"}})
+                   "serverInfo": {"name": "analog-checker-mcp", "version": "0.1.0"}})
     if method == "ping":
         return ok({})
     if method == "tools/list":

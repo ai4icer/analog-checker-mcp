@@ -1,4 +1,4 @@
-# analog-agent-skills
+# analog-checker-mcp
 
 [English](README.md) | 简体中文
 

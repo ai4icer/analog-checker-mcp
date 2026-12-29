@@ -1,4 +1,4 @@
-"""CLI for analog-agent-skills checkers (JSON out, exit 2 on bad input)."""
+"""CLI for analog-checker-mcp checkers (JSON out, exit 2 on bad input)."""
 import argparse, csv, json, sys
 from .checkers import pn_to_jitter, spur_mask_check, adpll_fom
 
