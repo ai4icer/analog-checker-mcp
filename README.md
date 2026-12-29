@@ -5,7 +5,7 @@ English | [简体中文](README.zh-CN.md)
 🌐 **Project homepage / 项目主页: https://ai4icer.github.io/analog-checker-mcp/**
 
 
-**Deterministic checkers for PLL/analog design review — CLI + MCP + Agent Skill.**
+**Deterministic checkers for IC design review — PLL, ADC, LDO, op-amp, EM, CDAC, thermal. CLI + MCP + Agent Skill.**
 
 Turn phase-noise plots and PLL specs into pass/fail verdicts your AI agent (or CI) can trust.
 
@@ -41,6 +41,12 @@ with code 2 and a one-line error (no traceback).
 | `pn_to_jitter` | Phase-noise CSV -> RMS jitter (fs/UI), band always stated |
 | `spur_mask_check` | Spur table vs mask -> margins + worst spur + verdict |
 | `adpll_fom` | Jitter-power FoM with stated conventions |
+| `adc_fom` | SNDR -> ENOB, Walden (fs convention) + Schreier FoMs |
+| `ldo_check` | Dropout, efficiency, dissipation, PSRR margin |
+| `opamp_check` | Miller GBW / slew rate / input noise from gm, Cc, Itail |
+| `em_check` | Metal current density vs PDK jmax, via count |
+| `cdac_mismatch` | Pelgrom unit mismatch, MSB-transition DNL sigma |
+| `thermal_check` | Tj = Ta + P*theta_JA with limit verdict |
 
 ## Worked examples (behavior-level, not silicon-measured)
 
@@ -105,7 +111,7 @@ python -m unittest discover -s tests -v   # offline, stdlib only
 
 CLI + MCP server + 3 numeric checkers (`pn_to_jitter`, `spur_mask_check`,
 `adpll_fom`) + claim-verification gate (`verify_claims`) + 2 Agent Skills
-(`skills/pll-check`, `skills/virtuoso-verify`), 22 offline tests passing.
+(`skills/pll-check`, `skills/virtuoso-verify`), 32 offline tests passing.
 MIT licensed.
 
 ## Star History

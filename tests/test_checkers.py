@@ -56,7 +56,9 @@ class TestCheckers(unittest.TestCase):
         self.assertEqual(init["result"]["serverInfo"]["name"], "analog-checker-mcp")
         tools = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         self.assertEqual([t["name"] for t in tools["result"]["tools"]],
-                         ["pn_to_jitter", "spur_mask_check", "adpll_fom"])
+                         ["pn_to_jitter", "spur_mask_check", "adpll_fom", "adc_fom",
+                          "ldo_check", "opamp_check", "em_check",
+                          "cdac_mismatch", "thermal_check"])
         call = handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                        "params": {"name": "spur_mask_check",
                                   "arguments": {"spurs": [[4e7, -48.9]], "mask_dbc": -50}}})

@@ -1,13 +1,14 @@
 """Zero-dependency MCP server (JSON-RPC 2.0 over stdio, newline-delimited).
 
-Implements initialize / ping / tools/list / tools/call for the three
-checkers, so any MCP client can call them without extra packages:
+Implements initialize / ping / tools/list / tools/call for all
+checkers (PLL + ADC/LDO/op-amp/EM/CDAC/thermal), so any MCP client can call them without extra packages:
     aask-mcp            # or: python -m analog_agent_skills.mcp_server
 Results are behavior-level, not silicon-measured; jitter always carries
 its integration band.
 """
 import json, sys
 from .checkers import pn_to_jitter, spur_mask_check, adpll_fom
+from .domains import adc_fom, ldo_check, opamp_check, em_check, cdac_mismatch, thermal_check
 
 TOOLS = [
     {"name": "pn_to_jitter",
@@ -26,8 +27,35 @@ TOOLS = [
      "inputSchema": {"type": "object", "required": ["rms_jitter_s", "power_w"],
         "properties": {"rms_jitter_s": {"type": "number"}, "power_w": {"type": "number"},
                        "ref_hz": {"type": ["number", "null"]}}}},
+    {"name": "adc_fom", "description": "ENOB from SNDR; Walden (fs convention) and Schreier FoMs.",
+     "inputSchema": {"type": "object", "required": ["sndr_db", "power_w", "fs_hz"],
+        "properties": {"sndr_db": {"type": "number"}, "power_w": {"type": "number"},
+                       "fs_hz": {"type": "number"}, "bw_hz": {"type": ["number", "null"]}}}},
+    {"name": "ldo_check", "description": "LDO dropout, efficiency, dissipation, optional PSRR margin.",
+     "inputSchema": {"type": "object", "required": ["vin_v", "vout_v", "iload_a", "iq_a"],
+        "properties": {"vin_v": {"type": "number"}, "vout_v": {"type": "number"},
+                       "iload_a": {"type": "number"}, "iq_a": {"type": "number"},
+                       "psrr_db": {"type": ["number", "null"]}, "psrr_req_db": {"type": ["number", "null"]}}}},
+    {"name": "opamp_check", "description": "Miller op-amp GBW/SR/input noise from gm, Cc, Itail.",
+     "inputSchema": {"type": "object", "required": ["gm_s", "cc_f", "itail_a"],
+        "properties": {"gm_s": {"type": "number"}, "cc_f": {"type": "number"}, "itail_a": {"type": "number"}}}},
+    {"name": "em_check", "description": "Metal current density vs PDK jmax; via count if per-via limit given.",
+     "inputSchema": {"type": "object", "required": ["current_a", "width_um", "thickness_um", "jmax_a_per_um2"],
+        "properties": {"current_a": {"type": "number"}, "width_um": {"type": "number"},
+                       "thickness_um": {"type": "number"}, "jmax_a_per_um2": {"type": "number"},
+                       "ivia_max_a": {"type": ["number", "null"]}}}},
+    {"name": "cdac_mismatch", "description": "CDAC Pelgrom unit mismatch and MSB DNL sigma.",
+     "inputSchema": {"type": "object", "required": ["n_bits", "unit_area_um2", "pelgrom_ac_pct_um"],
+        "properties": {"n_bits": {"type": "integer"}, "unit_area_um2": {"type": "number"},
+                       "pelgrom_ac_pct_um": {"type": "number"}}}},
+    {"name": "thermal_check", "description": "Junction temperature Tj=Ta+P*theta_JA with optional limit verdict.",
+     "inputSchema": {"type": "object", "required": ["power_w", "theta_ja_c_per_w"],
+        "properties": {"power_w": {"type": "number"}, "theta_ja_c_per_w": {"type": "number"},
+                       "tamb_c": {"type": "number"}, "tj_max_c": {"type": ["number", "null"]}}}}
 ]
-_FUNCS = {"pn_to_jitter": pn_to_jitter, "spur_mask_check": spur_mask_check, "adpll_fom": adpll_fom}
+_FUNCS = {"pn_to_jitter": pn_to_jitter, "spur_mask_check": spur_mask_check, "adpll_fom": adpll_fom,
+          "adc_fom": adc_fom, "ldo_check": ldo_check, "opamp_check": opamp_check,
+          "em_check": em_check, "cdac_mismatch": cdac_mismatch, "thermal_check": thermal_check}
 
 def handle(req):
     """One JSON-RPC request dict -> response dict (None for notifications).
