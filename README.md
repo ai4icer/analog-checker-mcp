@@ -104,7 +104,7 @@ python -m unittest discover -s tests -v   # offline, stdlib only
 
 ## Related projects
 
-- [`ai4icer/ic-design-agent-skills`](https://github.com/ai4icer/ic-design-agent-skills) — 11 playbook-style `SKILL.md` guides for digital/analog/RF IC design, layout signoff, Virtuoso workflows, and research methodology. This repo is the deterministic counterpart: executable numeric checkers and evidence gates, not prose playbooks.
+- [`ai4icer/ic-agent-skills`](https://github.com/ai4icer/ic-agent-skills) — playbook-style `SKILL.md` guides for digital/analog/RF IC design, layout signoff, Virtuoso workflows, and research methodology (formerly `ic-design-agent-skills`). This repo is the deterministic counterpart: executable numeric checkers and evidence gates, not prose playbooks.
 - [`ai4icer/adpll-modeling`](https://github.com/ai4icer/adpll-modeling) — behavioral ADPLL models (TDC + digital loop filter + DCO) behind the FoM/jitter conventions used here.
 
 ## Status

@@ -8,4 +8,4 @@
 
 快速开始、MCP 服务（`aask-mcp`，零依赖 stdio）与测试命令见英文 README。配套模型：[ai4icer/adpll-modeling](https://github.com/ai4icer/adpll-modeling)，DOI 10.5281/zenodo.25221871。MIT 许可。
 
-相关项目：[ai4icer/ic-design-agent-skills](https://github.com/ai4icer/ic-design-agent-skills)（11 个 IC 设计 playbook 型 SKILL.md）；本仓是确定性数值检查器与证据门禁，与之互补不重叠。
+相关项目：[ai4icer/ic-agent-skills](https://github.com/ai4icer/ic-agent-skills)（原名 `ic-design-agent-skills`，IC 设计 playbook 型 `SKILL.md` 集合）；本仓是确定性数值检查器与证据门禁，与之互补不重叠。

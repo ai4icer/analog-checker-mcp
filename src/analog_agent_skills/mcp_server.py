@@ -2,11 +2,12 @@
 
 Implements initialize / ping / tools/list / tools/call for all
 checkers (PLL + ADC/LDO/op-amp/EM/CDAC/thermal), so any MCP client can call them without extra packages:
-    aask-mcp            # or: python -m analog_agent_skills.mcp_server
+    analog-checker-mcp  # or alias: aask-mcp / python -m analog_agent_skills.mcp_server
 Results are behavior-level, not silicon-measured; jitter always carries
 its integration band.
 """
-import json, sys
+import argparse, json, os, sys
+from . import __version__
 from .checkers import pn_to_jitter, spur_mask_check, adpll_fom
 from .domains import adc_fom, ldo_check, opamp_check, em_check, cdac_mismatch, thermal_check
 
@@ -73,7 +74,7 @@ def handle(req):
     def err(code, msg): return {"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": msg}}
     if method == "initialize":
         return ok({"protocolVersion": "2024-11-05", "capabilities": {"tools": {}},
-                   "serverInfo": {"name": "analog-checker-mcp", "version": "0.1.0"}})
+                   "serverInfo": {"name": "analog-checker-mcp", "version": __version__}})
     if method == "ping":
         return ok({})
     if method == "tools/list":
@@ -96,7 +97,15 @@ def handle(req):
                    "structuredContent": out, "isError": False})
     return err(-32601, f"method not found: {method}")
 
-def main(stdin=None, stdout=None):
+def main(stdin=None, stdout=None, argv=None):
+    if stdin is None and stdout is None:
+        prog = os.path.basename(sys.argv[0]) if (argv is None and sys.argv and sys.argv[0]) else "analog-checker-mcp"
+        p = argparse.ArgumentParser(
+            prog=prog,
+            description="Run the analog-checker-mcp JSON-RPC 2.0 stdio MCP server.",
+        )
+        p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+        p.parse_args(argv)
     stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
     for line in stdin:
         line = line.strip()

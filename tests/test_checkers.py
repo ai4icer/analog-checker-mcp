@@ -54,6 +54,7 @@ class TestCheckers(unittest.TestCase):
     def test_mcp_roundtrip(self):
         init = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
         self.assertEqual(init["result"]["serverInfo"]["name"], "analog-checker-mcp")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.4.0")
         tools = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         self.assertEqual([t["name"] for t in tools["result"]["tools"]],
                          ["pn_to_jitter", "spur_mask_check", "adpll_fom", "adc_fom",

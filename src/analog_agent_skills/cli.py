@@ -1,5 +1,6 @@
 """CLI for analog-checker-mcp checkers (JSON out, exit 2 on bad input)."""
-import argparse, csv, json, sys
+import argparse, csv, json, os, sys
+from . import __version__
 from .checkers import pn_to_jitter, spur_mask_check, adpll_fom
 from .domains import adc_fom, ldo_check, opamp_check, em_check, cdac_mismatch, thermal_check
 
@@ -35,7 +36,10 @@ def _read_csv(path):
     return rows
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="aask"); s = p.add_subparsers(dest="cmd", required=True)
+    prog = os.path.basename(sys.argv[0]) if (argv is None and sys.argv and sys.argv[0]) else "analog-checker"
+    p = argparse.ArgumentParser(prog=prog)
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    s = p.add_subparsers(dest="cmd", required=True)
     a = s.add_parser("pn2jitter", help="phase-noise CSV -> RMS jitter")
     a.add_argument("--csv", required=True); a.add_argument("--f-lo", type=float, default=1e4)
     a.add_argument("--f-hi", type=float, default=1e7); a.add_argument("--carrier", type=float, required=True)
