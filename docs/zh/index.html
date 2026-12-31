@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analog Checkers 模拟电路检查器 — 相位噪声、抖动、杂散与 FoM 的确定性校验</title>
-<meta name="description" content="模拟电路与锁相环确定性检查器：相位噪声到抖动、杂散掩模、FoM、宣称核查。CLI + MCP，22 个离线测试。关键词：模拟电路检查器、相位噪声、抖动、杂散、FoM、智能体、PLL。">
+<meta name="description" content="模拟电路与锁相环确定性检查器：相位噪声到抖动、杂散掩模、FoM、宣称核查。CLI + MCP，34 个离线测试。关键词：模拟电路检查器、相位噪声、抖动、杂散、FoM、智能体、PLL。">
 <link rel="canonical" href="https://ai4icer.github.io/analog-checker-mcp/zh/">
 <link rel="alternate" hreflang="en" href="https://ai4icer.github.io/analog-checker-mcp/">
 <link rel="alternate" hreflang="zh-CN" href="https://ai4icer.github.io/analog-checker-mcp/zh/">
@@ -95,7 +95,7 @@ fetch('https://ipapi.co/json/').then(function(r){return r.json()}).then(function
 }catch(e){}})();
 
 // count-up
-(function(){var el=document.getElementById('count'),t=22,s=null;
+(function(){var el=document.getElementById('count'),t=34,s=null;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=t;return}
 function step(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1400);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)}
 requestAnimationFrame(step)})();

@@ -91,7 +91,7 @@ point any MCP client at it:
 {"mcpServers": {"analog-checker-mcp": {"command": "aask-mcp"}}}
 ```
 
-Tools: `pn_to_jitter`, `spur_mask_check`, `adpll_fom` — same inputs and
+Tools: `pn_to_jitter`, `spur_mask_check`, `adpll_fom`, `adc_fom`, `ldo_check`, `opamp_check`, `em_check`, `cdac_mismatch`, `thermal_check` — same inputs and
 assumptions as the CLI, returned as structured JSON. Malformed requests
 (non-object request/params/arguments) get a JSON-RPC error response
 instead of crashing the server loop.
@@ -109,8 +109,9 @@ python -m unittest discover -s tests -v   # offline, stdlib only
 
 ## Status
 
-CLI + MCP server + 3 numeric checkers (`pn_to_jitter`, `spur_mask_check`,
-`adpll_fom`) + claim-verification gate (`verify_claims`) + 2 Agent Skills
+CLI + MCP server + 9 numeric checkers (`pn_to_jitter`, `spur_mask_check`,
+`adpll_fom`, `adc_fom`, `ldo_check`, `opamp_check`, `em_check`,
+`cdac_mismatch`, `thermal_check`) + claim-verification gate (`verify_claims`) + 2 Agent Skills
 (`skills/pll-check`, `skills/virtuoso-verify`), 34 offline tests passing.
 MIT licensed.
 
