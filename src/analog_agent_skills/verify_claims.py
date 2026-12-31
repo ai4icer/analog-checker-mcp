@@ -29,6 +29,8 @@ import sys
 
 TIERS = {"L0_text", "L1_weak", "L2_rag", "L3_probe", "L4_exec"}
 CLAIM_TYPES = {"general", "version", "signoff", "api"}
+SHARE_SCOPES = {"private", "public"}
+EXECUTION_ENVS = {"local", "remote_sandbox"}
 
 
 def _validate(claim, index):
@@ -37,15 +39,39 @@ def _validate(claim, index):
     for field in ("id", "type", "statement", "sources"):
         if field not in claim:
             raise ValueError(f"claim[{index}] missing {field!r}")
+    for field in ("id", "statement"):
+        if not isinstance(claim[field], str) or not claim[field].strip():
+            raise ValueError(f"claim[{index}]: {field} must be a non-empty string")
     if claim["type"] not in CLAIM_TYPES:
         raise ValueError(f"claim {claim['id']!r}: unknown type {claim['type']!r}")
+    # Enum/bool fields are checked strictly: a typo'd share_scope such as
+    # "Public" must not slip past the confidentiality block below.
+    scope = claim.get("share_scope")
+    if scope is not None and (
+            not isinstance(scope, str) or scope.strip().lower() not in SHARE_SCOPES):
+        raise ValueError(f"claim {claim['id']!r}: unknown share_scope {scope!r}")
+    for field in ("confidential", "dest_verified"):
+        if field in claim and not isinstance(claim[field], bool):
+            raise ValueError(f"claim {claim['id']!r}: {field} must be a boolean")
+    if "upload_dest" in claim and claim["upload_dest"] is not None \
+            and not isinstance(claim["upload_dest"], str):
+        raise ValueError(f"claim {claim['id']!r}: upload_dest must be a string")
     if not isinstance(claim["sources"], list):
         raise ValueError(f"claim {claim['id']!r}: sources must be a list")
     for src in claim["sources"]:
         if not isinstance(src, dict) or "id" not in src or "tier" not in src:
             raise ValueError(f"claim {claim['id']!r}: each source needs id and tier")
+        if not isinstance(src["id"], str) or not src["id"].strip():
+            raise ValueError(f"claim {claim['id']!r}: source id must be a non-empty string")
         if src["tier"] not in TIERS:
             raise ValueError(f"claim {claim['id']!r}: unknown tier {src['tier']!r}")
+        env = src.get("execution_env")
+        if env is not None and env not in EXECUTION_ENVS:
+            raise ValueError(f"claim {claim['id']!r}: unknown execution_env {env!r}")
+        if "contradicts_probe" in src \
+                and not isinstance(src["contradicts_probe"], bool):
+            raise ValueError(
+                f"claim {claim['id']!r}: contradicts_probe must be a boolean")
 
 
 def check_claim(claim):
@@ -56,7 +82,7 @@ def check_claim(claim):
 
     # Confidentiality is a hard block, checked first.
     if claim.get("confidential"):
-        if claim.get("share_scope") == "public":
+        if str(claim.get("share_scope") or "").strip().lower() == "public":
             violations.append("confidential_exposure_risk:public_share")
         if claim.get("upload_dest") and not claim.get("dest_verified"):
             violations.append("confidential_exposure_risk:unverified_upload_dest")
@@ -98,9 +124,17 @@ def verify(claims):
         claims = claims.get("claims")
     if not isinstance(claims, list):
         raise ValueError("input must be a JSON list of claims or {'claims': [...]}")
+    if not claims:
+        # An empty gate passing vacuously would green-light CI on a
+        # truncated claims file; treat it as malformed input.
+        raise ValueError("claims list must not be empty")
     results = []
+    seen_ids = set()
     for i, claim in enumerate(claims):
         _validate(claim, i)
+        if claim["id"] in seen_ids:
+            raise ValueError(f"duplicate claim id {claim['id']!r}")
+        seen_ids.add(claim["id"])
         verdict, violations = check_claim(claim)
         results.append({"id": claim["id"], "verdict": verdict, "violations": violations})
     return results

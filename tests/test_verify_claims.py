@@ -73,6 +73,29 @@ class TestVerifyClaims(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify("not a list")
 
+    def test_share_scope_case_variant_still_blocked(self):
+        # "Public" must not slip past the confidentiality block.
+        r = verify([claim(confidential=True, share_scope="Public")])[0]
+        self.assertEqual(r["verdict"], "BLOCK")
+
+    def test_strict_field_validation(self):
+        with self.assertRaises(ValueError):
+            verify([claim(share_scope="everyone")])
+        with self.assertRaises(ValueError):
+            verify([claim(confidential="false")])
+        with self.assertRaises(ValueError):
+            verify([claim(statement="  ")])
+        with self.assertRaises(ValueError):
+            verify([claim(sources=[{"id": "a", "tier": "L4_exec",
+                                    "execution_env": "cloud"},
+                                   {"id": "b", "tier": "L3_probe"}])])
+
+    def test_empty_and_duplicate_claims_rejected(self):
+        with self.assertRaises(ValueError):
+            verify([])
+        with self.assertRaises(ValueError):
+            verify([claim(), claim()])
+
     def test_sample_file_passes_via_cli(self):
         root = pathlib.Path(__file__).resolve().parents[1]
         env = dict(os.environ, PYTHONPATH=str(root / "src"))
