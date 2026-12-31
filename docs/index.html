@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analog Checkers — deterministic PLL/analog verdicts for agents</title>
-<meta name="description" content="Deterministic PLL and analog design checkers: phase noise to jitter, spur mask, FoM, claim verification. CLI + MCP, 22 offline tests.">
+<meta name="description" content="Deterministic PLL and analog design checkers: phase noise to jitter, spur mask, FoM, claim verification. CLI + MCP, 34 offline tests.">
 <link rel="canonical" href="https://ai4icer.github.io/analog-checker-mcp/">
 <link rel="alternate" hreflang="en" href="https://ai4icer.github.io/analog-checker-mcp/">
 <link rel="alternate" hreflang="zh-CN" href="https://ai4icer.github.io/analog-checker-mcp/zh/">
@@ -95,7 +95,7 @@ fetch('https://ipapi.co/json/').then(function(r){return r.json()}).then(function
 }catch(e){}})();
 
 // count-up
-(function(){var el=document.getElementById('count'),t=22,s=null;
+(function(){var el=document.getElementById('count'),t=34,s=null;
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=t;return}
 function step(ts){if(!s)s=ts;var p=Math.min(1,(ts-s)/1400);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)}
 requestAnimationFrame(step)})();
